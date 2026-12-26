@@ -1,0 +1,47 @@
+name: Deploy interactive prototype to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Validate static publish boundary
+        shell: bash
+        run: |
+          files="$(find prototype -type f -printf '%P\n' | sort)"
+          if [ "$files" != 'index.html' ]; then
+            echo 'Refusing to publish: prototype/ must contain index.html only.' >&2
+            exit 1
+          fi
+      - name: Upload prototype only
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: prototype
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v5

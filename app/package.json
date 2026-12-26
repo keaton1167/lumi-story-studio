@@ -1,0 +1,14 @@
+{
+  "name": "lumi-studio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "live": "node --env-file-if-exists=.env live-flow.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test --test-isolation=none test/*.test.js",
+    "probe": "node --env-file-if-exists=.env probe.js"
+  }
+}
